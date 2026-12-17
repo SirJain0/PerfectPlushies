@@ -92,4 +92,15 @@ public class BlockInit <T extends Block>  extends PlushieBlockInit {
     public RegistrationProvider<Item> getItemProvider() {
         return ItemInit.ITEMS;
     }
+
+    // PerfectPlushieAPI registers its block entity types from a MinecraftServer
+    // mixin that runs after the registry has already been frozen. On 1.21.1 that
+    // throws "This registry can't create intrusive holders" and kills the server
+    // during startup. Force the API init class to load here, at the end of the
+    // block class initializer (so every plushie above is already in PlushieStore),
+    // which registers the block entity types before the registry freezes. The
+    // API mixin then becomes a harmless no-op.
+    static {
+        com.nyfaria.perfectplushieapi.init.PlushieBlockEntityInit.loadClass();
+    }
 }
